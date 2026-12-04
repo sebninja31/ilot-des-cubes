@@ -47,6 +47,7 @@ body[data-weather=arc] #rainbow{opacity:.75}body[data-weather=pluie] #sky{filter
 .menu .tabs{flex-wrap:nowrap;margin-bottom:6px}.menu .tabs button{padding:0 8px}.menu .tabs #menuClose{margin-left:auto;min-width:44px}.menu button[aria-pressed=true]{border-color:var(--lime);color:var(--lime)}
 .menu .done{color:#b9d98a}.menu .card{display:inline-block;margin:0 5px 5px 0;padding:4px 8px;border-radius:8px;border:1px dashed var(--line);font-size:13px;opacity:.6}.menu .card.seen{border-style:solid;opacity:1;background:#45614b}
 .menu label{display:flex;align-items:center;gap:8px;margin:0 0 6px;font-size:13px}.menu input:not([type=file]){width:130px;min-height:40px;border-radius:8px;border:1px solid var(--line);background:#0d201c;color:var(--cream);padding:0 8px;font:16px system-ui;user-select:text;-webkit-user-select:text}
+#surv{position:absolute;left:50%;transform:translateX(-50%);top:max(68px,calc(env(safe-area-inset-top) + 60px));display:flex;align-items:center;gap:10px;padding:4px 6px 4px 12px;border-radius:12px;background:var(--glass);border:1px solid var(--line);white-space:nowrap;font-size:14px;font-weight:750;pointer-events:auto;z-index:1}#surv button{min-height:40px;padding:0 10px;font-size:14px}#veil{position:fixed;inset:0;background:#d4342e66;opacity:0;pointer-events:none;z-index:3;transition:opacity .15s}#veil.on{opacity:1}@media(pointer:coarse){.status{top:122px}}
 #photoExit{position:fixed;right:max(12px,env(safe-area-inset-right));top:max(12px,env(safe-area-inset-top));z-index:6;opacity:.7}body.photo .hud{display:none}
 </style><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icone-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Îlot des Cubes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"></head>
 <body>
@@ -68,7 +69,7 @@ body[data-weather=arc] #rainbow{opacity:.75}body[data-weather=pluie] #sky{filter
 <div class="row tabs"><button id="tabb-aventure" type="button">Aventure</button><button id="tabb-golems" type="button">Golems</button><button id="tabb-reglages" type="button">Réglages</button><button id="menuClose" type="button" aria-label="Fermer le menu">✕</button></div>
 <div id="tab-aventure"><h3>MISSIONS DES GOLEMS</h3><div id="missions"></div><h3>ALBUM</h3><div id="album"></div><h3>OUTILS</h3><div class="row"><button id="photoButton" type="button">Mode photo</button><button id="boatHome" type="button">Ramener la barque</button><button id="help" type="button">Aide</button></div></div>
 <div id="tab-golems" hidden><h3>FABRIQUER</h3><p>De bas en haut : <strong>Pierre</strong>, un bloc au choix, <strong>Lanterne</strong> (Déco).</p><p>Feuilles : mousse (champignons)<br>Dalle ivoire : neige (tapis blanc)<br>Brique : feu (éclaire)<br>Bois : bois (arbustes)<br>Laine bleue : eau (fleurs)<br>Bloc cristal : cristal (éclats)</p><h3>PRÉNOMS</h3><div id="names"></div><div class="row"><button id="removeGolems" type="button">Retirer mes golems</button></div></div>
-<div id="tab-reglages" hidden><h3>JEU</h3><div class="row"><button id="weatherToggle" type="button">Météo : Auto</button><button id="sensToggle" type="button">Regard : normale</button></div>
+<div id="tab-reglages" hidden><h3>JEU</h3><div class="row"><button id="weatherToggle" type="button">Météo : Auto</button><button id="sensToggle" type="button">Regard : normale</button><button id="survToggle" type="button">Survie : oui</button></div>
 <h3>SON</h3><div class="row"><button id="soundToggle" type="button">Sons : oui</button><button id="musicToggle" type="button">Musique : oui</button><button id="soundTest" type="button">Tester le son</button></div>
 <h3>EXPORTER MA PARTIE</h3><div class="row"><button id="exportFile" type="button">Fichier</button><button id="copyCode" type="button">Copier le code</button></div>
 <h3>IMPORTER UNE PARTIE</h3><div class="row"><button id="importFile" type="button">Fichier</button><button id="pasteCode" type="button">Coller un code</button><button id="restoreBackup" type="button" hidden>Partie d’avant l’import</button></div>
@@ -77,13 +78,13 @@ body[data-weather=arc] #rainbow{opacity:.75}body[data-weather=pluie] #sky{filter
 <div class="row" id="confirmImport" hidden><button id="confirmYes" type="button">Oui, remplacer</button><button id="confirmNo" type="button">Annuler</button></div></div>
 <p id="menuMsg" role="status"></p>
 </section>
-<div class="cross" aria-hidden="true"></div><div class="status" id="status" role="status" hidden></div>
+<div id="surv" hidden><span id="hearts"></span><span id="hunger"></span><button id="eat" type="button">Manger</button></div><div class="cross" aria-hidden="true"></div><div class="status" id="status" role="status" hidden></div>
 <div class="hint" id="selected">Herbe</div><div class="bar" id="bar" aria-label="Palette de blocs"></div>
 <div class="mobile" id="mobile"><div class="joy" id="joy" role="application" aria-label="Manette de déplacement"><i id="knob"></i></div><div class="build"><button id="break">Casser</button><button id="place">Poser</button><button id="rise" data-key=" ">Sauter</button><button id="fall" data-key="shift" hidden>Baisser</button><button id="gather" type="button" hidden>Ramasser</button></div></div>
 </div>
-<button id="photoExit" type="button" hidden>Quitter la photo</button><main class="intro" id="intro"><section class="sheet"><p class="kicker">LE BAC À SABLE CRÉATIF</p><h1>L’Îlot <span>des Cubes</span></h1><p class="lead">Explore l’île, construis, cultive, pêche, pars en barque et fabrique tes golems. Leurs missions sont dans le Menu.</p>
+<div id="veil" aria-hidden="true"></div><button id="photoExit" type="button" hidden>Quitter la photo</button><main class="intro" id="intro"><section class="sheet"><p class="kicker">LE BAC À SABLE CRÉATIF</p><h1>L’Îlot <span>des Cubes</span></h1><p class="lead">Explore l’île, construis, cultive, pêche, pars en barque et fabrique tes golems. Leurs missions sont dans le Menu.</p>
 <div class="quick"><span class="desktopHelp"><strong>ZQSD</strong> ou flèches : bouger · <strong>Espace</strong> : sauter</span><span class="desktopHelp"><strong>Clique dans le monde</strong> pour activer la souris : gauche pour casser, droite pour poser</span><span class="desktopHelp"><strong>F / G</strong> : casser / poser · <strong>U</strong> : annuler · <strong>E</strong> : ramasser ou caresser</span><span class="desktopHelp"><strong>1 à 7</strong> : choisir un bloc · <strong>B</strong> : changer de palette · <strong>V</strong> : voler · <strong>Échap</strong> : libérer la souris</span><span class="touchHelp">Glisse le doigt sur le paysage pour regarder. La manette à gauche fait avancer, les boutons à droite construisent. Pendant un défi, vise un contour turquoise et appuie sur Poser.</span></div>
-<p style="margin:0 0 14px;font-size:14px"><strong>Golems :</strong> Pierre, un bloc au choix, puis Lanterne. La liste est dans Menu.</p><button class="primary" id="play" type="button">Jouer</button><p class="exitNote" id="saveNote">Solo · Sans monstres · Sauvegarde sur cet appareil</p></section></main>
+<p style="margin:0 0 14px;font-size:14px"><strong>Golems :</strong> Pierre, un bloc au choix, puis Lanterne. La liste est dans Menu.</p><button class="primary" id="play" type="button">Jouer</button><p class="exitNote" id="saveNote">Solo · Créatures la nuit (Survie : réglable dans le Menu) · Casser : frapper ou chasser · R : manger</p></section></main>
 <script>
 'use strict';
 const $=id=>document.getElementById(id), canvas=$('world'), gl=canvas.getContext('webgl',{alpha:true,antialias:true}), coarse=matchMedia('(pointer:coarse)').matches;
@@ -1124,6 +1125,153 @@ mapView=function(){
  dot(6.5,12,'#f08a2c');dot(boat.x,boat.z,'#ffffff');dot(CHEST[0]+.5,CHEST[2]+.5,'#ffd95a');
 };
 document.querySelector('.atlas .legend').textContent='▲ Toi · ◇ Départ · ◆ Cristal · Orange : potager · Blanc : barque · Jaune : coffre';
+
+/* ===== Version 6 : nuit avec créatures, cœurs, faim et chasse ===== */
+const SURV_KEY='ilot-cubes-v6-survie';
+const cleanSurv=d=>{const n=(v,def,max)=>Number.isFinite(v)?clamp(Math.round(v),0,max):def;return {on:d?.on!==false,hp:n(d?.hp,10,10)||10,food:n(d?.food,10,10),stock:n(d?.stock,0,99)}};
+let surv;try{surv=cleanSurv(JSON.parse(localStorage.getItem(SURV_KEY)||'null'))}catch{surv=cleanSurv(null)}
+const saveSurv=()=>store(SURV_KEY,JSON.stringify(surv));
+const monsters=[], arrows=[], puffs=[], gone=[];
+const KINDS={
+ zombie:{name:'Zombie',hp:3,speed:1.25,dmg:1,wait:1.4,parts:[[-.14,.28,0,.2,.56,.22,'#4b4258'],[.14,.28,0,.2,.56,.22,'#4b4258'],[0,.86,0,.54,.6,.3,'#7a5a3c'],[0,1.39,-.03,.4,.4,.4,'#a9b58f'],[-.34,1.02,-.28,.14,.16,.6,'#a9b58f'],[.34,.98,-.28,.14,.16,.6,'#a9b58f'],[-.09,1.44,-.24,.08,.07,.03,'#ffe15a'],[.09,1.44,-.24,.08,.07,.03,'#ffe15a'],[0,1.27,-.24,.18,.04,.03,'#3a2f2a']]},
+ squelette:{name:'Squelette',hp:3,speed:1.05,dmg:1,wait:2.8,parts:[[-.13,.3,0,.1,.6,.1,'#ece7d6'],[.13,.3,0,.1,.6,.1,'#ece7d6'],[0,.64,0,.36,.1,.18,'#d8d2bd'],[0,.9,0,.09,.5,.09,'#ece7d6'],[0,.86,0,.4,.07,.2,'#ece7d6'],[0,1.02,0,.44,.07,.22,'#ece7d6'],[0,1.38,0,.36,.34,.34,'#f4f0e2'],[-.08,1.41,-.18,.09,.1,.03,'#2a2430'],[.08,1.41,-.18,.09,.1,.03,'#2a2430'],[-.28,.96,-.16,.08,.08,.42,'#ece7d6'],[.28,.96,-.16,.08,.08,.42,'#ece7d6'],[.3,.98,-.4,.06,.72,.06,'#7a5233']]},
+ araignee:{name:'Araignée',hp:2,speed:2.1,dmg:1,wait:1.2,parts:[[0,.34,.22,.6,.4,.52,'#3a2d33'],[0,.34,-.2,.38,.3,.34,'#4a3a40'],[-.1,.4,-.39,.08,.08,.03,'#ff5a4f'],[.1,.4,-.39,.08,.08,.03,'#ff5a4f'],...[-.24,-.06,.14,.34].flatMap(z=>[[-.44,.3,z,.4,.07,.07,'#2a2026'],[.44,.3,z,.4,.07,.07,'#2a2026'],[-.64,.15,z,.07,.3,.07,'#2a2026'],[.64,.15,z,.07,.3,.07,'#2a2026']])]},
+ petard:{name:'Pétillon',hp:2,speed:1.5,dmg:3,wait:1,parts:[[0,.46,0,.7,.52,.7,'#8b5cc4'],[0,.76,0,.46,.12,.46,'#a77bdc'],[-.14,.54,-.36,.13,.17,.03,'#fff6d5'],[.14,.54,-.36,.13,.17,.03,'#fff6d5'],[-.14,.53,-.38,.06,.07,.03,'#2a2430'],[.14,.53,-.38,.06,.07,.03,'#2a2430'],[0,.35,-.36,.22,.05,.03,'#3d2458'],[-.2,.1,0,.2,.2,.26,'#5e3a8c'],[.2,.1,0,.2,.2,.26,'#5e3a8c'],[0,.96,0,.05,.28,.05,'#5e3a8c'],[0,1.14,0,.16,.14,.16,'#ffb12e']]}
+};
+const MEAT={mouton:2,poule:1,lapin:1,canard:1};
+Object.assign(SFX,{
+ hit:()=>tone(170,.1,{type:'square',vol:.09,to:70}),
+ hurt:()=>tone(260,.22,{type:'sawtooth',vol:.1,to:90}),
+ eat:()=>[0,.12,.24].forEach(d=>tone(150,.07,{type:'square',vol:.07,at:d,to:100})),
+ pop:()=>{tone(90,.4,{type:'sawtooth',vol:.2,to:30});tone(900,.2,{type:'square',vol:.06,to:100})},
+ hiss:()=>tone(1500,.5,{type:'sawtooth',vol:.04,to:2600}),
+ arrow:()=>tone(900,.09,{type:'triangle',vol:.08,to:300})
+});
+let spawnClock=0,hungerClock=0,healClock=0,starveClock=0,guard=0,lastHit=0;
+const nightOn=()=>surv.on&&skyMode===2;
+function sight(a,b){const d=Math.hypot(b[0]-a[0],b[1]-a[1],b[2]-a[2]);for(let t=.2;t<d;t+=.2){const k=t/d;if(solid(...[0,1,2].map(i=>Math.floor(a[i]+(b[i]-a[i])*k))))return false}return true}
+const nearLantern=(x,y,z)=>{for(const [k,v] of E)if(v===14){const [a,b,c]=k.split(',').map(Number);if(Math.hypot(a-x,b-y,c-z)<7)return true}return false};
+function spawnMonster(){
+ for(let t=0;t<20;t++){
+  const a=Math.random()*6.283,d=9+Math.random()*8,x=Math.floor(p.x+Math.cos(a)*d),z=Math.floor(p.z+Math.sin(a)*d);
+  if(Math.abs(x)>=R||Math.abs(z)>=R)continue;
+  let y=14;while(y>0&&!solid(x,y-1,z))y--;
+  if(y<4||y>11||solid(x,y+1,z)||block(x,y,z)===8||[5,6].includes(block(x,y-1,z))||E.has(K(x,y-1,z))||nearLantern(x,y,z))continue;
+  const names=Object.keys(KINDS),kind=names[Math.random()*names.length|0];
+  monsters.push({kind,x:x+.5,y,z:z+.5,a:0,hp:KINDS[kind].hp,cool:1.5,fuse:0,flash:0,turn:0,phase:Math.random()*9});return;
+ }
+}
+function burst(x,y,z,color){for(let i=0;i<12;i++)puffs.push({x,y,z,vx:Math.random()*4-2,vy:Math.random()*3,vz:Math.random()*4-2,life:.6,color})}
+function hurt(n){
+ if(guard>0)return;guard=.8;surv.hp-=n;sfx('hurt');navigator.vibrate?.(80);
+ const v=$('veil');v.classList.add('on');setTimeout(()=>v.classList.remove('on'),160);
+ if(surv.hp<=0){surv.hp=10;surv.food=Math.max(6,surv.food);monsters.length=arrows.length=0;spawnClock=-12;leaveBoat();spawn();notice('Tu es tombé ! Retour au départ, rien n’est perdu')}
+ saveSurv();refreshSurv();
+}
+function survStep(dt){
+ for(let i=puffs.length-1;i>=0;i--){const q=puffs[i];q.life-=dt;q.vy-=7*dt;q.x+=q.vx*dt;q.y+=q.vy*dt;q.z+=q.vz*dt;if(q.life<=0)puffs.splice(i,1)}
+ for(let i=gone.length-1;i>=0;i--){gone[i].t-=dt;if(gone[i].t<=0){animals.push(gone[i].a);gone.splice(i,1)}}
+ if(!nightOn()){monsters.length=arrows.length=0}
+ if(!surv.on||!$('menu').hidden)return;
+ guard=Math.max(0,guard-dt);hungerClock+=dt;healClock+=dt;
+ if(hungerClock>35){hungerClock=0;if(surv.food>0){surv.food--;saveSurv();refreshSurv();if(surv.food===3)notice('Tu as faim ! Chasse, pêche ou récolte, puis Manger')}}
+ if(healClock>5){healClock=0;if(surv.food>=7&&surv.hp<10){surv.hp++;saveSurv();refreshSurv()}}
+ if(surv.food===0){starveClock+=dt;if(starveClock>8){starveClock=0;if(surv.hp>1)hurt(1)}}
+ if(!nightOn())return;
+ spawnClock+=dt;if(spawnClock>5){spawnClock=0;if(monsters.length<5)spawnMonster()}
+ const me=[p.x,p.y+1,p.z];
+ for(let i=monsters.length-1;i>=0;i--){
+  const m=monsters[i],k=KINDS[m.kind],dx=p.x-m.x,dz=p.z-m.z,d=Math.hypot(dx,dz),close=Math.abs(p.y-m.y)<1.7,seen=d<18&&sight([m.x,m.y+1.1,m.z],me);
+  m.cool-=dt;m.flash=Math.max(0,m.flash-dt);m.turn-=dt;
+  if(animals.some(g=>g.kind==='golem'&&Math.hypot(g.x-m.x,g.z-m.z)<1.7&&Math.abs(g.y-m.y)<2)){burst(m.x,m.y+.7,m.z,'#d9fbff');monsters.splice(i,1);sfx('hit');notice('Un golem te protège !');continue}
+  if(m.turn<=0)m.a=Math.atan2(dx,-dz);
+  let move=d<18&&!m.fuse&&d>(m.kind==='squelette'?6:.85);
+  if(move){
+   const v=k.speed*dt,nx=m.x+Math.sin(m.a)*v,nz=m.z-Math.cos(m.a)*v,X=Math.floor(nx+Math.sin(m.a)*.3),Z=Math.floor(nz-Math.cos(m.a)*.3),g=groundAt(X,Z,m.y);
+   if(g!==null&&g-m.y<1.2){m.x=nx;m.z=nz}else{m.a+=1.6+Math.random();m.turn=1}
+  }
+  m.moving=move;
+  const g=groundAt(Math.floor(m.x),Math.floor(m.z),m.y);if(g!==null)m.y+=clamp(g-m.y,-6*dt,6*dt);
+  if(m.kind==='petard'){
+   if(m.fuse){m.fuse-=dt;if(m.fuse<=0){burst(m.x,m.y+.5,m.z,'#ffb12e');burst(m.x,m.y+.5,m.z,'#a77bdc');sfx('pop');if(Math.hypot(p.x-m.x,p.y-m.y,p.z-m.z)<3&&seen)hurt(k.dmg);monsters.splice(i,1)}}
+   else if(d<1.8&&close&&seen){m.fuse=1.6;sfx('hiss');notice('Le Pétillon va éclater, recule !')}
+  }else if(m.kind==='squelette'){
+   if(m.cool<=0&&d<12&&seen){m.cool=k.wait;const o=[m.x,m.y+1.1,m.z],v=[me[0]-o[0],me[1]-o[1],me[2]-o[2]],n=Math.hypot(...v)||1;arrows.push({x:o[0],y:o[1],z:o[2],v:v.map(q=>q/n*9),life:2,a:m.a});sfx('arrow')}
+  }else if(d<1.15&&close&&m.cool<=0&&seen){m.cool=k.wait;hurt(k.dmg)}
+ }
+ for(let i=arrows.length-1;i>=0;i--){
+  const q=arrows[i];q.life-=dt;q.x+=q.v[0]*dt;q.y+=q.v[1]*dt;q.z+=q.v[2]*dt;
+  const touch=Math.hypot(q.x-p.x,q.z-p.z)<.4&&q.y>p.y&&q.y<p.y+1.8;
+  if(touch)hurt(1);
+  if(touch||q.life<=0||solid(Math.floor(q.x),Math.floor(q.y),Math.floor(q.z)))arrows.splice(i,1);
+ }
+}
+const moveBeforeV6=moveAnimals;
+moveAnimals=function(dt){moveBeforeV6(dt);survStep(dt)};
+const animalFacesV6=animalFaces;
+animalFaces=function(time){
+ const list=animalFacesV6(time);
+ for(const m of monsters){
+  const s=Math.sin(m.a),c=Math.cos(m.a),blink=m.flash>0||m.fuse&&Math.sin(time*.03)>0,swell=m.fuse?1+(1.6-m.fuse)*.18:1,lift=m.moving?Math.abs(Math.sin(time*.008+m.phase))*.05:0;
+  for(const [px,py,pz,w,h,d,color] of KINDS[m.kind].parts)box(list,m.x+(px*c-pz*s)*swell,m.y+lift+py*swell,m.z+(px*s+pz*c)*swell,w*swell,h*swell,d*swell,blink?'#ffffff':color,m.a);
+ }
+ for(const q of arrows)box(list,q.x,q.y,q.z,.05,.05,.45,'#e9dcc0',q.a);
+ for(const q of puffs)box(list,q.x,q.y,q.z,.1,.1,.1,q.color);
+ return list;
+};
+/* Frapper ou chasser ce que vise la croix */
+function aimed(){
+ const e=eye(),f=vectors().f;let best=null,dist=3.4;
+ const test=(o,height,monster)=>{
+  const c=[o.x,o.y+height,o.z],v=[c[0]-e[0],c[1]-e[1],c[2]-e[2]],along=dot(v,f);
+  if(along<=0||along>=dist)return;
+  if(Math.hypot(v[0]-f[0]*along,v[1]-f[1]*along,v[2]-f[2]*along)>(monster?.75:.45)||!sight(e,c))return;
+  best={o,monster};dist=along;
+ };
+ if(surv.on){for(const m of monsters)test(m,m.kind==='araignee'?.35:.9,true);for(const a of animals)if(MEAT[a.kind])test(a,.35,false)}
+ return best;
+}
+const editBeforeV6=edit;
+edit=function(place){
+ if(!place&&started&&$('menu').hidden){
+  const t=aimed();
+  if(t){
+   const now=performance.now();if(now-lastHit<350)return;lastHit=now;sfx('hit');
+   if(t.monster){
+    const m=t.o,k=KINDS[m.kind];m.hp--;m.flash=.15;
+    const X=m.x+vectors().f[0]*.5,Z=m.z+vectors().f[2]*.5;if(groundAt(Math.floor(X),Math.floor(Z),m.y)!==null){m.x=X;m.z=Z}
+    if(m.hp<=0){burst(m.x,m.y+.7,m.z,'#d9d2c0');monsters.splice(monsters.indexOf(m),1);notice(k.name+' vaincu !')}
+   }else{
+    const a=t.o;burst(a.x,a.y+.3,a.z,'#f4efe0');animals.splice(animals.indexOf(a),1);a.follow=false;gone.push({a,t:60});
+    surv.stock=Math.min(99,surv.stock+MEAT[a.kind]);saveSurv();refreshSurv();lastNearby=null;notice('Repas gagné : +'+MEAT[a.kind]+' · appuie sur Manger');
+   }
+   return;
+  }
+ }
+ editBeforeV6(place);
+};
+const addStatV6=addStat;
+addStat=function(key,n=1){addStatV6(key,n);if(surv.on&&(key==='harvest'||key==='fish')){surv.stock=Math.min(99,surv.stock+n);saveSurv();refreshSurv()}};
+function eat(){
+ if(!started||!surv.on)return;
+ if(!surv.stock){notice('Rien à manger : chasse, pêche ou récolte');return}
+ if(surv.food>=10){notice('Tu n’as pas faim');return}
+ surv.stock--;surv.food=Math.min(10,surv.food+3);sfx('eat');saveSurv();refreshSurv();notice('Miam !');
+}
+function refreshSurv(){
+ $('surv').hidden=!surv.on;
+ $('hearts').textContent='❤️ '+surv.hp+' / 10';$('hunger').textContent='🍗 '+surv.food+' / 10';$('eat').textContent='Manger ('+surv.stock+')';
+ $('survToggle').textContent='Survie : '+(surv.on?'oui':'non');
+ document.querySelector('.top .pill strong').textContent=surv.on?'Mode survie':'Mode créatif';
+}
+$('eat').onclick=eat;
+document.addEventListener('keydown',e=>{if(!e.repeat&&e.key.toLowerCase()==='r'&&$('menu').hidden)eat()});
+$('survToggle').onclick=()=>{surv.on=!surv.on;monsters.length=arrows.length=0;saveSurv();refreshSurv()};
+$('timeButton').onclick=()=>{setSky((skyMode+1)%3);spawnClock=-3;notice(nightOn()?'La nuit tombe… des créatures arrivent !':skyNames[skyMode])};
+const snapshotV6=snapshot;snapshot=()=>({...snapshotV6(),surv});
+const parseV6=parseSave;parseSave=function(text){const d=parseV6(text);if(d){try{d.surv=JSON.parse(text).surv}catch{}}return d};
+const applyV6=applySave;applySave=function(d){monsters.length=arrows.length=0;while(gone.length)animals.push(gone.pop().a);const ok=applyV6(d);surv=cleanSurv(d.surv);saveSurv();refreshSurv();return ok};
+refreshSurv();
 
 try{if(!gl&&!software)throw Error('Rendu 3D indisponible');if(gl)init();requestAnimationFrame(frame)}catch(e){$('play').disabled=true;$('saveNote').textContent='La 3D est indisponible sur ce navigateur. Essaie Safari, Chrome ou Firefox avec l’accélération graphique activée.';console.error(e)}
 </script><script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})</script></body></html>
