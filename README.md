@@ -1,0 +1,47 @@
+# L'Îlot des Cubes
+
+Un petit monde 3D à explorer et transformer, bloc par bloc. Il se joue dans le navigateur, sur ordinateur, tablette et téléphone.
+
+## ▶️ [Jouer](https://sebninja31.github.io/ilot-des-cubes/)
+
+![Aperçu du jeu, de jour puis de nuit](apercu.gif)
+
+## Ce qu'on peut faire
+
+- Construire, cultiver, pêcher et partir en barque
+- Relever cinq défis de construction : Refuge, Phare, Pont, Port et Village
+- Retrouver les six cristaux de l'île pour débloquer un nouveau bloc
+- Fabriquer des golems : Pierre, un bloc au choix, puis Lanterne
+- La nuit, affronter zombies, squelettes, araignées et Pétillons
+- Surveiller ses cœurs et sa faim (le mode Survie se coupe dans le Menu)
+
+## Commandes sur ordinateur
+
+| Touche | Action |
+| --- | --- |
+| ZQSD ou flèches | Bouger |
+| Espace | Sauter |
+| Clic gauche / droit (ou F / G) | Casser / poser |
+| 1 à 7 | Choisir un bloc |
+| B | Changer de palette |
+| V | Voler |
+| U | Annuler le dernier bloc |
+| E | Ramasser ou caresser |
+| R | Manger |
+| M | Carte |
+| Échap | Libérer la souris |
+
+## Sur tablette et téléphone
+
+Glisser le doigt sur le paysage pour regarder. La manette à gauche fait avancer, les boutons à droite construisent.
+
+## Installer comme une application
+
+- **iPhone / iPad (Safari) :** Partager → Sur l'écran d'accueil
+- **Android (Chrome) :** menu ⋮ → Installer l'application
+
+Une fois ouvert, le jeu fonctionne aussi sans connexion.
+
+## Sauvegarde
+
+La partie est enregistrée sur l'appareil. Pour la transférer : Menu → Réglages → Exporter, puis Importer sur l'autre appareil.
