@@ -16,6 +16,9 @@ Un petit monde 3D à explorer et transformer, bloc par bloc. Il se joue dans le 
 - Traverser le pont du nord jusqu'au village, parler aux villageois (les zombies ne les mangent pas)
 - Poser des meubles : table, chaise, ordinateur, télé, console
 - S'asseoir, allumer la télé, jouer à la console
+- Poser de l'eau et du feu, nager, dormir dans un lit, monter à cheval
+- Visiter le village du sud et la grotte aux trois trésors
+- Repartir de zéro : Menu → Réglages → Nouvelle partie
 - Surveiller ses cœurs et sa faim (le mode Survie se coupe dans le Menu)
 
 ## Commandes sur ordinateur
