@@ -13,6 +13,9 @@ Un petit monde 3D à explorer et transformer, bloc par bloc. Il se joue dans le 
 - Retrouver les six cristaux de l'île pour débloquer un nouveau bloc
 - Fabriquer des golems : Pierre, un bloc au choix, puis Lanterne
 - La nuit, affronter zombies, squelettes, araignées et Pétillons
+- Traverser le pont du nord jusqu'au village, parler aux villageois (les zombies ne les mangent pas)
+- Poser des meubles : table, chaise, ordinateur, télé, console
+- S'asseoir, allumer la télé, jouer à la console
 - Surveiller ses cœurs et sa faim (le mode Survie se coupe dans le Menu)
 
 ## Commandes sur ordinateur
