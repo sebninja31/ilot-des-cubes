@@ -34,6 +34,12 @@ Un petit monde 3D à explorer et transformer, bloc par bloc. Il se joue dans le 
 | M | Carte |
 | Échap | Libérer la souris |
 
+**Clavier facile** (Menu → Réglages) : flèches pour avancer et tourner, Espace sauter, C casser, P poser, E agir.
+
+## Avec une manette (PS5)
+
+Stick gauche marcher, stick droit regarder, ✕ sauter, □ agir, △ voler, R2 casser, L2 poser, L1/R1 changer de bloc, Options menu.
+
 ## Sur tablette et téléphone
 
 Glisser le doigt sur le paysage pour regarder. La manette à gauche fait avancer, les boutons à droite construisent.

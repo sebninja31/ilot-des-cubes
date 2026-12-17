@@ -71,7 +71,9 @@ body[data-weather=arc] #rainbow{opacity:.75}body[data-weather=pluie] #sky{filter
 <div class="row tabs"><button id="tabb-aventure" type="button">Aventure</button><button id="tabb-golems" type="button">Golems</button><button id="tabb-reglages" type="button">Réglages</button><button id="menuClose" type="button" aria-label="Fermer le menu">✕</button></div>
 <div id="tab-aventure"><h3>MISSIONS DES GOLEMS</h3><div id="missions"></div><h3>ALBUM</h3><div id="album"></div><h3>OUTILS</h3><div class="row"><button id="photoButton" type="button">Mode photo</button><button id="boatHome" type="button">Ramener la barque</button><button id="goVillage" type="button">Aller au village</button><button id="help" type="button">Aide</button></div></div>
 <div id="tab-golems" hidden><h3>FABRIQUER</h3><p>De bas en haut : <strong>Pierre</strong>, un bloc au choix, <strong>Lanterne</strong> (Déco).</p><p>Feuilles : mousse (champignons)<br>Dalle ivoire : neige (tapis blanc)<br>Brique : feu (éclaire)<br>Bois : bois (arbustes)<br>Laine bleue : eau (fleurs)<br>Bloc cristal : cristal (éclats)</p><h3>PRÉNOMS</h3><div id="names"></div><div class="row"><button id="removeGolems" type="button">Retirer mes golems</button></div></div>
-<div id="tab-reglages" hidden><h3>JEU</h3><div class="row"><button id="weatherToggle" type="button">Météo : Auto</button><button id="sensToggle" type="button">Regard : normale</button><button id="survToggle" type="button">Survie : oui</button></div>
+<div id="tab-reglages" hidden><h3>JEU</h3><div class="row"><button id="weatherToggle" type="button">Météo : Auto</button><button id="sensToggle" type="button">Regard : normale</button><button id="survToggle" type="button">Survie : oui</button><button id="easyToggle" type="button">Clavier : normal</button></div>
+<p id="easyHelp" hidden>Flèches : avancer et tourner · Espace : sauter · C : casser · P : poser · E : agir</p>
+<h3>MANETTE</h3><p>Stick gauche : marcher · stick droit : regarder<br>✕ sauter · □ agir · △ voler · ○ fermer, se lever, descendre<br>R2 casser · L2 poser · L1 et R1 : bloc · flèche haut : palette · flèche bas : manger<br>Create : carte · Options : menu</p>
 <h3>SON</h3><div class="row"><button id="soundToggle" type="button">Sons : oui</button><button id="musicToggle" type="button">Musique : oui</button><button id="soundTest" type="button">Tester le son</button></div>
 <h3>EXPORTER MA PARTIE</h3><div class="row"><button id="exportFile" type="button">Fichier</button><button id="copyCode" type="button">Copier le code</button></div>
 <h3>IMPORTER UNE PARTIE</h3><div class="row"><button id="importFile" type="button">Fichier</button><button id="pasteCode" type="button">Coller un code</button><button id="restoreBackup" type="button" hidden>Partie d’avant l’import</button></div>
@@ -1505,6 +1507,82 @@ function gameFrame(now){
 
 /* Carte, voyage au village */
 $('goVillage').onclick=()=>{leaveBoat();seat=null;spawnAt(0,-30,0,-.08);menuPanel(false);notice('Bienvenue au village !')};
+
+/* ===== Version 7 : manette et clavier facile ===== */
+const EASY_KEY='ilot-cubes-v7-clavier';
+let easy=false;try{easy=localStorage.getItem(EASY_KEY)==='facile'}catch{}
+const refreshEasy=()=>{$('easyToggle').textContent='Clavier : '+(easy?'facile':'normal');$('easyHelp').hidden=!easy};
+$('easyToggle').onclick=()=>{easy=!easy;store(EASY_KEY,easy?'facile':'normal');keys.clear();refreshEasy()};
+refreshEasy();
+document.addEventListener('keydown',e=>{
+ if(!easy||!started||game||!$('menu').hidden||e.repeat||e.ctrlKey||e.metaKey)return;
+ const k=e.key.toLowerCase();if(k==='c')edit(false);else if(k==='p')edit(true);
+});
+
+/* Saut automatique devant une marche */
+function autoJump(){
+ if(p.fly||boat.on||seat)return;
+ let x=joy.x,z=joy.z;
+ if(keys.has('w')||keys.has('z')||keys.has('arrowup'))z++;if(keys.has('s')||keys.has('arrowdown'))z--;
+ if(keys.has('a')||keys.has('q')||keys.has('arrowleft'))x--;if(keys.has('d')||keys.has('arrowright'))x++;
+ const d=Math.hypot(x,z);if(d<.3||!blocked(p.x,p.y-.045,p.z))return;
+ const s=Math.sin(p.yaw),c=Math.cos(p.yaw),X=p.x+(s*z+c*x)/d*.4,Z=p.z+(-c*z+s*x)/d*.4;
+ if(blocked(X,p.y,Z)&&!blocked(X,p.y+1.05,Z)&&!blocked(p.x,p.y+1.05,p.z))p.vy=6.9;
+}
+let padUsed=false;
+const walkBeforePad=walk;
+walk=function(dt){
+ if(game)return;
+ const turning=easy?['arrowleft','arrowright'].filter(k=>keys.has(k)):[];
+ for(const k of turning){p.yaw=(p.yaw+(k==='arrowleft'?-1:1)*2.2*dt)%(Math.PI*2);keys.delete(k)}
+ walkBeforePad(dt);
+ if(easy||padUsed)autoJump();
+ for(const k of turning)keys.add(k);
+};
+
+/* Manette (PS5 ou autre) */
+let padBefore=[],padMoving=false,padRepeat=0,padTime=0;
+const padHeld=new Set();
+function padKey(k,on){if(on){keys.add(k);padHeld.add(k)}else if(padHeld.delete(k))keys.delete(k)}
+function padRelease(){padKey(' ',false);padKey('shift',false);if(padMoving){joy.x=joy.z=0;padMoving=false}}
+function padPress(i){
+ if(!started){if(i===0||i===9)$('play').click();return}
+ if(game){if(i===1)miniGame(false);else if(i===0&&game.miss>=3)miniGame(true);return}
+ if(i===9){menuPanel($('menu').hidden);return}
+ if(!$('menu').hidden){if(i===1)menuPanel(false);return}
+ if(i===1){if(seat)standUp();else if(atlasOpen)atlasPanel(false);else if(questOpen)questPanel(false)}
+ else if(i===2)interact();
+ else if(i===3)fly();
+ else if(i===4||i===5){
+  const row=PALETTES[paletteIndex].filter(id=>unlocked(id)&&(id!==15||found.size===gems.length));
+  if(row.length)select(row[(row.indexOf(selected)+row.length+(i===5?1:-1))%row.length]);
+ }
+ else if(i===6){edit(true);padRepeat=.38}
+ else if(i===7){edit(false);padRepeat=.38}
+ else if(i===8)atlasPanel(!atlasOpen);
+ else if(i===12)switchPalette();
+ else if(i===13)eat();
+}
+function padFrame(now){
+ requestAnimationFrame(padFrame);
+ const dt=Math.min(.05,Math.max(0,(now-padTime)/1000));padTime=now;
+ let pad=null;try{pad=[...(navigator.getGamepads?.()||[])].find(g=>g&&g.connected)}catch{}
+ if(!pad){if(padUsed){padRelease();padUsed=false;padBefore=[]}return}
+ const down=pad.buttons.map(b=>b.pressed||b.value>.4),axis=i=>{const v=pad.axes[i]||0;return Math.abs(v)<.18?0:v};
+ if(down.some(Boolean)||[0,1,2,3].some(axis))padUsed=true;
+ down.forEach((d,i)=>{if(d&&!padBefore[i])padPress(i)});
+ padBefore=down;
+ if(game){padRelease();game.x=clamp(game.x+(axis(0)+Number(!!down[15])-Number(!!down[14]))*260*dt,30,270);return}
+ if(!started||!$('menu').hidden){padRelease();return}
+ const x=clamp(axis(0)+Number(!!down[15])-Number(!!down[14]),-1,1),z=-axis(1);
+ if(x||z){joy.x=x;joy.z=z;padMoving=true}else if(padMoving){joy.x=joy.z=0;padMoving=false}
+ padKey(' ',!!down[0]);padKey('shift',p.fly&&!!down[1]);
+ if(axis(2)||axis(3))look(axis(2)*2.4*dt/.0031,axis(3)*1.8*dt/.0031);
+ if((down[6]||down[7])&&(padRepeat-=dt)<=0){padRepeat=.24;edit(!!down[6])}
+}
+requestAnimationFrame(padFrame);
+window.addEventListener('gamepadconnected',()=>notice('Manette connectée'));
+window.addEventListener('gamepaddisconnected',padRelease);
 
 try{if(!gl&&!software)throw Error('Rendu 3D indisponible');if(gl)init();requestAnimationFrame(frame)}catch(e){$('play').disabled=true;$('saveNote').textContent='La 3D est indisponible sur ce navigateur. Essaie Safari, Chrome ou Firefox avec l’accélération graphique activée.';console.error(e)}
 </script><script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})</script></body></html>
