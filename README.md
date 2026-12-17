@@ -20,6 +20,7 @@ Un petit monde 3D à explorer et transformer, bloc par bloc. Il se joue dans le 
 - Visiter le village du sud et la grotte aux trois trésors
 - Se voir à la 3e personne, ou voir son bras et sa pioche
 - Ouvrir les portes, manger gâteau, pommes et pain, décorer un sapin
+- Préparer un anniversaire : ballons et fanions
 - La nuit, voir passer le Père Noël, ouvrir ses cadeaux et attraper les lutins farceurs
 - Trois jeux sur la console : Attrape les cubes, Serpent, Casse-briques
 - Casser un bloc à côté de l'eau : elle vient combler le trou

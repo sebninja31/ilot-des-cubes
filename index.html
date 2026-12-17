@@ -98,13 +98,14 @@ body[data-weather=arc] #rainbow{opacity:.75}body[data-weather=pluie] #sky{filter
 const $=id=>document.getElementById(id), canvas=$('world'), gl=canvas.getContext('webgl',{alpha:true,antialias:true}), coarse=matchMedia('(pointer:coarse)').matches;
 const types=[null,['Herbe','#83ae53'],['Terre','#a17b54'],['Pierre','#9ca4a5'],['Sable','#e7c688'],['Bois','#93603e'],['Feuilles','#4f9764'],['Brique','#d47457'],['Eau','#58acbb'],['Roche de fond','#626d68'],['Planches','#cf9b65'],['Ardoise','#5b7286'],['Laine bleue','#579bd4'],['Grès rose','#c77c91'],['Lanterne','#ffe092'],['Bloc cristal','#a2efff'],['Cristal à ramasser','#9affed'],['Dalle ivoire','#ddd9bc'],['Bloc doré','#f2c53d'],['Mousse fleurie','#d98ab4'],['Corail','#ff7f6b'],['Nuit étoilée','#35306e'],['Brique solaire','#ff9f2e'],['Verre givré','#cdeef0']];
 let profile=null;
-const FURN=[['Table','#b9855a'],['Chaise','#c77c52'],['Ordinateur','#5b7286'],['Télé','#2b2f38'],['Console','#e9ecf2'],['Lit','#c0455a'],['Sapin','#2f7d46'],['Gâteau','#e8a9b8'],['Pommes','#d8453a'],['Pain','#c98f4e'],['Porte','#a8754a']], FURN_ICON=['🍽️','🪑','💻','📺','🎮','🛏️','🎄','🎂','🍎','🥖','🚪'];
+const FURN=[['Table','#b9855a'],['Chaise','#c77c52'],['Ordinateur','#5b7286'],['Télé','#2b2f38'],['Console','#e9ecf2'],['Lit','#c0455a'],['Sapin','#2f7d46'],['Gâteau','#e8a9b8'],['Pommes','#d8453a'],['Pain','#c98f4e'],['Porte','#a8754a'],['Ballons','#e8465a'],['Fanions','#ffd95a']], FURN_ICON=['🍽️','🪑','💻','📺','🎮','🛏️','🎄','🎂','🍎','🥖','🚪','🎈','🎉'];
 for(let i=0;i<40;i++)types[30+i]=FURN[i>>2];
 for(let i=0;i<16;i++)types[70+i]=FURN[10];
+for(let i=0;i<8;i++)types[86+i]=FURN[11+(i>>2)];
 types[24]=['Feu','#ff8a1f'];
-const furniture=n=>n>=30&&n<70||n>=70&&n<86, kindOf=n=>n>=70?10:(n-30)>>2, dirOf=n=>(n-30)%4, opaque=n=>n!==0&&n!==8&&n!==24&&!furniture(n);
+const furniture=n=>n>=30&&n<94, kindOf=n=>n>=86?11+((n-86)>>2):n>=70?10:(n-30)>>2, dirOf=n=>(n-30)%4, opaque=n=>n!==0&&n!==8&&n!==24&&!furniture(n);
 const REWARDS=[18,19,20,21,22,23], unlocked=id=>!REWARDS.includes(id)||!!profile&&REWARDS.indexOf(id)<profile.mission;
-const PALETTES=[[1,2,3,4,5,6,7],[10,11,12,13,14,17,15],[18,19,20,21,22,23],[30,34,38,42,46,50],[8,24],[70,54,58,62,66]], buildable=n=>furniture(n)||PALETTES.some(row=>row.includes(n));
+const PALETTES=[[1,2,3,4,5,6,7],[10,11,12,13,14,17,15],[18,19,20,21,22,23],[30,34,38,42,46,50],[8,24],[70,54,58,62,66,86,90]], buildable=n=>furniture(n)||PALETTES.some(row=>row.includes(n));
 const K=(x,y,z)=>x+','+y+','+z, near=.06, far=86, R=80, CH=16;
 const fires=new Set();
 const chunks=new Map();
@@ -116,7 +117,7 @@ class Blocks extends Map{set(k,v){super.set(k,v);v===24?fires.add(k):fires.delet
 const M=new Blocks(), E=new Map();
 for(let x=Math.floor(-R/CH);x<=Math.floor(R/CH);x++)for(let z=Math.floor(-R/CH);z<=Math.floor(R/CH);z++)chunks.set(x+','+z,{x,z,stale:true,buf:null,count:0,faces:[]});
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-const block=(x,y,z)=>M.get(K(x,y,z))||0, solid=(x,y,z)=>{let b=block(x,y,z);return b!==0&&b!==8&&b!==24&&!(b>=70&&b<86&&(b-70)&4)};
+const block=(x,y,z)=>M.get(K(x,y,z))||0, solid=(x,y,z)=>{let b=block(x,y,z);return b!==0&&b!==8&&b!==24&&b<86&&!(b>=70&&(b-70)&4)};
 function hash(x,y,z){let n=Math.imul(x,73856093)^Math.imul(y,19349663)^Math.imul(z,83492791);n=Math.imul(n^(n>>>16),0x45d9f3b);return ((n^(n>>>16))>>>0)/4294967296}
 const HOUSES=[ // coin x, coin z, côté de la porte (0 sud, 1 ouest, 2 nord, 3 est)
  [-14,-50,0],[-3,-51,0],[8,-50,0],[-15,-39,3],[9,-39,1]];
@@ -416,7 +417,10 @@ const FURN_PARTS=[
   [.38,.34,.44,.1,.1,.04,'#ff4f45',1],[-.3,.3,.44,.1,.1,.04,'#ffe066',1],[.2,.56,.34,.1,.1,.04,'#4fc3ff',1],[-.22,.76,.24,.09,.09,.04,'#ff4f45',1],[.44,.3,-.2,.04,.1,.1,'#4fc3ff',1],[-.44,.34,.1,.04,.1,.1,'#ff4f45',1],[.34,.56,-.14,.04,.1,.1,'#ffe066',1],[-.2,.52,-.34,.1,.1,.04,'#ff8fd0',1]],
  [[0,.03,0,.6,.06,.6,'#f4f0e6'],[0,.17,0,.48,.22,.48,'#e8a9b8'],[0,.3,0,.5,.06,.5,'#fff6ee'],[0,.4,0,.05,.16,.05,'#3d6fd0'],[0,.52,0,.06,.08,.06,'#ffb12e',1],[.15,.36,.12,.09,.08,.09,'#d8453a'],[-.14,.36,-.12,.09,.08,.09,'#d8453a']],
  [[0,.05,0,.62,.1,.62,'#8a5f3e'],[-.14,.21,-.06,.22,.22,.22,'#d8453a'],[.14,.21,.08,.22,.22,.22,'#e2632f'],[.04,.37,-.06,.22,.2,.22,'#8fce55'],[-.14,.36,-.06,.03,.1,.03,'#4f3a20']],
- [[0,.04,0,.82,.08,.44,'#a8754a'],[0,.17,0,.66,.18,.28,'#c98f4e'],[-.16,.265,0,.07,.02,.24,'#e8c588'],[.02,.265,0,.07,.02,.24,'#e8c588'],[.2,.265,0,.07,.02,.24,'#e8c588']]
+ [[0,.04,0,.82,.08,.44,'#a8754a'],[0,.17,0,.66,.18,.28,'#c98f4e'],[-.16,.265,0,.07,.02,.24,'#e8c588'],[.02,.265,0,.07,.02,.24,'#e8c588'],[.2,.265,0,.07,.02,.24,'#e8c588']],
+ [],
+ [[-0.24,0.68,0.08,.28,.32,.28,'#e8465a',1],[-0.24,0.5,0.08,.06,.05,.06,'#e8465a'],[-0.24,0.28,0.08,.02,0.4,.02,'#f4f0e6'],[0.04,0.9,-0.08,.28,.32,.28,'#3d8bff',1],[0.04,0.72,-0.08,.06,.05,.06,'#3d8bff'],[0.04,0.39,-0.08,.02,0.62,.02,'#f4f0e6'],[0.27,0.64,0.1,.28,.32,.28,'#ffd23a',1],[0.27,0.46,0.1,.06,.05,.06,'#ffd23a'],[0.27,0.26,0.1,.02,0.36,.02,'#f4f0e6'],[0,.05,0,.2,.1,.2,'#8fce55']],
+ [[0,.9,-.44,1,.03,.03,'#f4f0e6'],[-0.4,.82,-.44,.17,.12,.03,'#e8465a',1],[-0.4,.72,-.44,.11,.09,.03,'#e8465a',1],[-0.4,.645,-.44,.05,.07,.03,'#e8465a',1],[-0.2,.82,-.44,.17,.12,.03,'#ffd23a',1],[-0.2,.72,-.44,.11,.09,.03,'#ffd23a',1],[-0.2,.645,-.44,.05,.07,.03,'#ffd23a',1],[0.0,.82,-.44,.17,.12,.03,'#3d8bff',1],[0.0,.72,-.44,.11,.09,.03,'#3d8bff',1],[0.0,.645,-.44,.05,.07,.03,'#3d8bff',1],[0.2,.82,-.44,.17,.12,.03,'#8fce55',1],[0.2,.72,-.44,.11,.09,.03,'#8fce55',1],[0.2,.645,-.44,.05,.07,.03,'#8fce55',1],[0.4,.82,-.44,.17,.12,.03,'#d86ad8',1],[0.4,.72,-.44,.11,.09,.03,'#d86ad8',1],[0.4,.645,-.44,.05,.07,.03,'#d86ad8',1]]
 ];
 function doorParts(n){
  const open=(n-70)&4,top=(n-70)&8,wood='#a8754a',dark='#8a5a32';
@@ -425,8 +429,8 @@ function doorParts(n){
 }
 function furnitureQuads(n,x,y,z){
  const list=[],angle=dirOf(n)*Math.PI/2,s=Math.sin(angle),c=Math.cos(angle);
- const drop=kindOf(n)>=7&&kindOf(n)<=9&&[30,31,32,33].includes(block(x,y-1,z))?.23:0;
- for(const [px,py,pz,w,h,d,color,lit] of n>=70?doorParts(n):FURN_PARTS[kindOf(n)]){
+ const drop=(kindOf(n)>=7&&kindOf(n)<=9||kindOf(n)===11)&&[30,31,32,33].includes(block(x,y-1,z))?.23:0;
+ for(const [px,py,pz,w,h,d,color,lit] of isDoor(n)?doorParts(n):FURN_PARTS[kindOf(n)]){
   const from=list.length;box(list,x+.5+px*c-pz*s,y+py-drop,z+.5+px*s+pz*c,w,h,d,color,angle);
   for(let i=from;i<list.length;i++){list[i].t=lit?14:0;if(lit)list[i].c=[list[i].c[0]+2,list[i].c[1],list[i].c[2]]}
  }
@@ -1478,7 +1482,7 @@ context=function(){
  const c=contextBeforeV7();
  if(c&&(c.id.startsWith('gem')||c.id.startsWith('fish')||c.id==='land'||c.id==='sea'))return c;
  const h=nearFurniture();
- if(seat&&!(h&&kindOf(block(...h))>=2))return {id:'stand',label:'Se lever',text:'Assis',run:standUp};
+ if(seat&&!(h&&kindOf(block(...h))>=2&&kindOf(block(...h))<=4))return {id:'stand',label:'Se lever',text:'Assis',run:standUp};
  if(h){
   const kind=kindOf(block(...h)),k=K(...h),id='meuble'+k;
   if(kind===1)return {id,label:'S’asseoir',text:'Une chaise',run:()=>sit(h)};
@@ -1957,6 +1961,7 @@ edit=function(place){
  editBeforeV9(place);
  const now=HISTORY[HISTORY.length-1];if(!now||now===last)return;
  const [x,y,z]=now.k.split(',').map(Number),n=block(x,y,z);
+ if(place&&n>=86){for(const c of ['#e8465a','#ffd23a','#3d8bff'])burst(x+.5,y+.8,z+.5,c);sfx('win');notice('Joyeux anniversaire !')}
  if(place&&isDoor(n)){
   if(block(x,y+1,z)||overlapsPlayer(x,y+1,z)){undo();notice('Pas assez de place en hauteur');return}
   setEdit(x,y+1,z,n+8,true);saveWorld('Porte posée');
