@@ -18,6 +18,11 @@ Un petit monde 3D à explorer et transformer, bloc par bloc. Il se joue dans le 
 - S'asseoir, allumer la télé, jouer à la console
 - Poser de l'eau et du feu, nager, dormir dans un lit, monter à cheval
 - Visiter le village du sud et la grotte aux trois trésors
+- Se voir à la 3e personne, ou voir son bras et sa pioche
+- Ouvrir les portes, manger gâteau, pommes et pain, décorer un sapin
+- La nuit, voir passer le Père Noël, ouvrir ses cadeaux et attraper les lutins farceurs
+- Trois jeux sur la console : Attrape les cubes, Serpent, Casse-briques
+- Casser un bloc à côté de l'eau : elle vient combler le trou
 - Repartir de zéro : Menu → Réglages → Nouvelle partie
 - Surveiller ses cœurs et sa faim (le mode Survie se coupe dans le Menu)
 
@@ -35,13 +40,14 @@ Un petit monde 3D à explorer et transformer, bloc par bloc. Il se joue dans le 
 | E | Ramasser ou caresser |
 | R | Manger |
 | M | Carte |
+| T | Changer de vue |
 | Échap | Libérer la souris |
 
 **Clavier facile** (Menu → Réglages) : flèches pour avancer et tourner, Espace sauter, C casser, P poser, E agir.
 
 ## Avec une manette (PS5)
 
-Stick gauche marcher, stick droit regarder, ✕ sauter, □ agir, △ voler, R2 casser, L2 poser, L1/R1 changer de bloc, Options menu.
+Stick gauche marcher, stick droit regarder, ✕ sauter ou valider, □ agir, △ voler, ○ retour, R2 casser, L2 poser, L1/R1 changer de bloc ou d'onglet. Croix : haut palette, bas manger, gauche changer de vue, droite défis. Create carte, Options menu. Tous les écrans se pilotent à la manette.
 
 ## Sur tablette et téléphone
 
